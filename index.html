@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="header-brand">
+          <span class="header-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3"/>
+              <line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+          </span>
+          <div>
+            <h1 class="header-title">Expense &amp; Budget Visualizer</h1>
+            <p class="header-subtitle">Track your spending, stay on budget</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+
+      <!-- ===== TOTAL BALANCE ===== -->
+      <section class="card balance-card" aria-label="Total Balance">
+        <p class="card-label">Total Balance (All Time)</p>
+        <p class="balance-amount" id="totalBalance">Rp 0</p>
+        <p class="balance-sub" id="totalTransactionCount">0 transactions recorded</p>
+      </section>
+
+      <!-- ===== TOP ROW: MONTHLY SUMMARY + BUDGET ===== -->
+      <div class="top-row">
+
+        <!-- Monthly Summary -->
+        <section class="card" aria-label="Monthly Summary">
+          <div class="card-header">
+            <h2 class="card-title">Monthly Summary</h2>
+          </div>
+          <div class="month-selector-row">
+            <label for="monthSelector" class="visually-hidden">Select month</label>
+            <input type="month" id="monthSelector" class="month-input" />
+          </div>
+          <div class="summary-stats">
+            <div class="stat-item">
+              <span class="stat-label">Total Spent</span>
+              <span class="stat-value" id="monthlyTotal">Rp 0</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <span class="stat-label">Transactions</span>
+              <span class="stat-value" id="monthlyCount">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Budget -->
+        <section class="card" aria-label="Monthly Budget">
+          <div class="card-header">
+            <h2 class="card-title">Monthly Budget</h2>
+          </div>
+
+          <div class="budget-set-row" id="budgetSetRow">
+            <input
+              type="number"
+              id="budgetInput"
+              class="budget-input"
+              placeholder="Set budget limit (Rp)"
+              min="1"
+              aria-label="Budget limit in Rupiah"
+            />
+            <button class="btn btn-secondary btn-sm" id="saveBudgetBtn" type="button">Save</button>
+          </div>
+          <p class="field-error hidden" id="budgetError">Please enter a valid positive amount.</p>
+
+          <div class="budget-info" id="budgetInfo">
+            <div class="budget-limit-row">
+              <span class="stat-label">Budget Limit</span>
+              <span class="stat-value" id="budgetLimitDisplay">—</span>
+              <button class="btn-icon" id="editBudgetBtn" type="button" title="Edit budget" aria-label="Edit budget">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="budgetProgressBar" aria-label="Budget usage">
+              <div class="progress-fill" id="budgetProgressFill"></div>
+            </div>
+            <div class="budget-used-row">
+              <span class="stat-label" id="budgetUsedLabel">Rp 0 spent</span>
+              <span class="stat-value budget-pct" id="budgetPct">0%</span>
+            </div>
+            <div class="budget-warning hidden" id="budgetWarning" role="alert">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span id="budgetWarningText">Budget limit reached!</span>
+            </div>
+          </div>
+          <p class="budget-hint hidden" id="budgetHint">No budget set. Enter a limit above.</p>
+        </section>
+
+      </div><!-- end .top-row -->
+
+      <!-- ===== ADD TRANSACTION FORM ===== -->
+      <section class="card" aria-label="Add Transaction">
+        <div class="card-header">
+          <h2 class="card-title">Add Transaction</h2>
+        </div>
+        <form id="transactionForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label class="form-label" for="itemName">Item Name</label>
+              <input
+                type="text"
+                id="itemName"
+                class="form-input"
+                placeholder="e.g. Lunch at warung"
+                autocomplete="off"
+                maxlength="80"
+              />
+              <p class="field-error hidden" id="itemNameError">Item name is required.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="amount">Amount (Rp)</label>
+              <input
+                type="number"
+                id="amount"
+                class="form-input"
+                placeholder="e.g. 25000"
+                min="1"
+              />
+              <p class="field-error hidden" id="amountError">Enter a valid positive amount.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="category">Category</label>
+              <select id="category" class="form-input form-select">
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Fun">Fun</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="transactionDate">Date</label>
+              <input
+                type="date"
+                id="transactionDate"
+                class="form-input"
+              />
+              <p class="field-error hidden" id="dateError">Please select a date.</p>
+            </div>
+
+          </div>
+
+          <!-- Custom Category Row -->
+          <div class="custom-category-row">
+            <input
+              type="text"
+              id="customCategoryInput"
+              class="form-input custom-cat-input"
+              placeholder="New custom category…"
+              maxlength="40"
+              aria-label="Custom category name"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" id="addCategoryBtn">+ Add Category</button>
+          </div>
+          <p class="field-error hidden" id="customCategoryError">Category name is invalid or already exists.</p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="addTransactionBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Transaction
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== DASHBOARD CONTENT ===== -->
+      <div class="dashboard-grid">
+
+        <!-- Transaction History -->
+        <section class="card transactions-card" aria-label="Transaction History">
+          <div class="card-header">
+            <h2 class="card-title">Transaction History</h2>
+            <span class="badge" id="transactionBadge">0</span>
+          </div>
+
+          <div id="transactionList" class="transaction-list">
+            <!-- Empty state -->
+            <div class="empty-state" id="emptyState">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="3"/>
+                <line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+              <p>No transactions yet.</p>
+              <p class="empty-sub">Add your first expense using the form above.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Spending by Category -->
+        <section class="card chart-card" aria-label="Spending by Category">
+          <div class="card-header">
+            <h2 class="card-title">Spending by Category</h2>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <canvas id="spendingChart" aria-label="Spending distribution pie chart" role="img"></canvas>
+          </div>
+          <!-- Empty state for chart -->
+          <div class="empty-state chart-empty hidden" id="chartEmpty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p>No data to display.</p>
+            <p class="empty-sub">Add transactions to see the chart.</p>
+          </div>
+        </section>
+
+      </div><!-- end .dashboard-grid -->
+
+    </div><!-- end .container -->
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Expense &amp; Budget Visualizer &mdash; Data stored locally in your browser.</p>
+    </div>
+  </footer>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
